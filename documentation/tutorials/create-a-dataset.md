@@ -66,6 +66,7 @@ project.
             "notes": "Made-up indicators used to demonstrate dataset creation.",
             "dataset_source": "Example source",
             "methodology": "Other",
+            "methodology_other": "Made-up values, created for this tutorial.",
             "license_id": "cc-by",
             "private": True,
             "owner_org": "00000000-0000-0000-0000-000000000000",
@@ -81,6 +82,8 @@ A few notes on these choices:
 - The dataset name is the end of its web address: lowercase, with hyphens and the ISO3
   code for the location. The title starts with the country name followed by a hyphen
   and leaves out dates and the word "data".
+- When `methodology` is `Other`, HDX also requires `methodology_other`, a short text
+  describing the methodology.
 - `owner_org` and `maintainer` are the identifiers of an HDX organisation and user. The
   zeros are placeholders, because you can only look up real ones with an account.
 - Tags must come from HDX's approved list. Try `dataset.add_tag("not-a-real-tag")`: it
@@ -135,6 +138,10 @@ before continuing:
 
     dataset["dataset_source"] = "Example source"
 
+This check only covers the fields that the library knows are required. HDX applies
+further rules when you publish (for example, `methodology_other` above), so a dataset
+that passes here can still be refused.
+
 ## 6. Look at what would be sent
 
     print(dataset.data)
@@ -169,8 +176,8 @@ refused on the HDX demo server with
 
 ## 8. For organisation members
 
-The steps in this section need publishing rights, so they have not been run end to end
-for this tutorial. If something here does not work for you, please
+The steps in this section need publishing rights: you must be an editor or admin of an
+organisation on HDX. If something here does not work for you, please
 [open an issue](https://github.com/OCHA-DAP/hdx-python-api/issues). If you are a member
 of an organisation:
 
@@ -180,26 +187,40 @@ of an organisation:
 
         hdx_key: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 
-2. Replace the placeholder `owner_org` and `maintainer` with real identifiers. For
-   example:
+2. Rehearse on the HDX demo server before using the production server. The demo server
+   is refreshed from production every week, so a key created on the production site
+   works on `demo` within a week, and anything created on `demo` that is not on
+   production is lost at the next refresh. Replace the read-only configuration from
+   step 2 of this tutorial (read-only mode must be off to write):
+
+        Configuration.delete()
+        Configuration.create(hdx_site="demo", user_agent="tutorial_create_dataset")
+
+3. Choose the organisation you will publish for. List the organisations in which you can
+   create datasets:
 
         from hdx.data.user import User
 
         organisations = User.get_current_user_organization_dicts("create_dataset")
-        dataset["owner_org"] = organisations[0]["id"]
+        print([organisation["name"] for organisation in organisations])
+
+    Then pick one by name, replacing `my-organisation` with one of the names printed,
+    and set the organisation and maintainer of the dataset:
+
+        organisation = next(o for o in organisations if o["name"] == "my-organisation")
+        dataset["owner_org"] = organisation["id"]
         dataset["maintainer"] = User.get_current_user()["id"]
 
-3. Rehearse on a test server before using the production server. Do not use
-   `hdx_read_only=True`, and choose the site when you create the configuration, for
-   example `hdx_site="demo"`. A key created on the production site works on `demo`
-   about a week later, because `demo` is refreshed from production weekly (anything
-   else on it is lost at that point). The `stage` and `feature` servers are refreshed
-   rarely, and you must create a separate API key there, which also means asking HDX for
-   access.
+4. Create the dataset:
 
-4. When the rehearsal behaves as expected, run the same code with `hdx_site="prod"`.
+        dataset.create_in_hdx()
+
+5. When the rehearsal behaves as expected, run the same code with `hdx_site="prod"`.
    Keep `private` set to `True` until you have checked how the dataset looks on HDX.
 
-Running the same code again later updates the dataset instead of creating a second one.
-To schedule it, see [Build a project Framework](../how-to/framework.md) and
+To change the dataset later, edit it and call `dataset.update_in_hdx()`: this updates the
+existing dataset instead of creating a second one. See
+[Operate on Resources](../how-to/operate-resources/resource-operations.md) for what you
+can do with a resource, such as uploading a new file. To schedule your code, see
+[Build a project Framework](../how-to/framework.md) and
 [Build a Docker image](../how-to/docker.md).

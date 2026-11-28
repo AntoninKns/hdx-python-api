@@ -1,4 +1,8 @@
-"""Tests for the code in the "Create a Dataset from a CSV" tutorial"""
+"""Tests for the code in the "Create a Dataset from a CSV" tutorial
+
+Mirrors the code in documentation/tutorials/create-a-dataset.md (steps 3-6). Update both
+together.
+"""
 
 import csv
 import json
@@ -39,6 +43,7 @@ class TestTutorialCreateDataset:
                 "notes": "Made-up indicators used to demonstrate dataset creation.",
                 "dataset_source": "Example source",
                 "methodology": "Other",
+                "methodology_other": "Made-up values, created for this tutorial.",
                 "license_id": "cc-by",
                 "private": True,
                 "owner_org": "00000000-0000-0000-0000-000000000000",
